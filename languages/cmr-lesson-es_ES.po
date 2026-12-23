@@ -1,0 +1,35 @@
+msgid ""
+msgstr "Project-Id-Version: cmr-lesson 0.1.0\nContent-Type: text/plain; charset=UTF-8\nLanguage: es_ES\nPlural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Completed on this page"
+msgstr "Completadas en esta página"
+
+msgid "Completed · Undo"
+msgstr "Completada · Deshacer"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Courses"
+msgstr "Cursos"
+
+msgid "Lesson"
+msgstr "Lección"
+
+msgid "Lessons"
+msgstr "Lecciones"
+
+msgid "Mark complete"
+msgstr "Marcar como completada"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "No results."
+msgstr "Sin resultados."
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Sign in to save progress"
+msgstr "Accede para guardar tu progreso"
