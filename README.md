@@ -1,4 +1,4 @@
-# CMR Academy
+# Lesson Progress Tracker
 
 Organize public lessons by course with private completion status for each learner.
 
@@ -8,7 +8,7 @@ Organize public lessons by course with private completion status for each learne
 
 Lecciones → Cursos. Crea un grupo, asigna lecciones y ordénalas. Usa `[cmr_lessons topic="fotografia"]` con el slug del grupo. Cada alumno conectado guarda su avance por lección. El contador resume la página actual.
 
-Instala el ZIP individual desde Plugins → Añadir plugin → Subir plugin. Para usar el código fuente, copia la carpeta del plugin en `wp-content/plugins/cmr-lesson/`. No requiere compilación. Prueba primero en una web aislada.
+Instala el ZIP individual desde Plugins → Añadir plugin → Subir plugin. Para usar el código fuente, copia la carpeta del plugin en `wp-content/plugins/lesson-progress-tracker/`. No requiere compilación. Prueba primero en una web aislada.
 
 ## Usage and limitations
 
@@ -16,7 +16,7 @@ Assign a course term, set the order in Page Attributes and use the topic attribu
 
 ## Distribución
 
-La versión 1.0.0 contiene el plugin y catálogos de español. El dominio de traducción es **cmr-lesson**. El ZIP instalable debe tener una única carpeta raíz con ese nombre y excluir los archivos de desarrollo de .distignore. Conserva los archivos de licencia y las traducciones. Consulta [readme.txt](readme.txt) para los requisitos y el historial.
+La versión 1.0.0 contiene el plugin y catálogos de español. El dominio de traducción es **lesson-progress-tracker**. El ZIP instalable debe tener una única carpeta raíz con ese nombre y excluir los archivos de desarrollo de .distignore. Conserva los archivos de licencia y las traducciones. Consulta [readme.txt](readme.txt) para los requisitos y el historial.
 
 ## Verificación
 

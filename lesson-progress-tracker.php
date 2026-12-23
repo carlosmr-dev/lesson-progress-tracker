@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: CMR Academy
+ * Plugin Name: Lesson Progress Tracker
  * Description: Organize public lessons by course with private completion status for each learner.
  * Version: 1.0.0
  * Requires at least: 6.0
@@ -9,7 +9,7 @@
  * Author URI: https://carlosmr.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: cmr-lesson
+ * Text Domain: lesson-progress-tracker
  * Domain Path: /languages
  */
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', static function () {
     // Bundled Spanish translations also work in standalone ZIP installs.
-    load_plugin_textdomain( 'cmr-lesson', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+    load_plugin_textdomain( 'lesson-progress-tracker', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }, 0 );
 
 const TYPE = 'cmr_lesson';
@@ -27,14 +27,14 @@ const TOPIC = 'cmr_lesson_topic';
 
 function register_content() {
     register_post_type( TYPE, array(
-        'labels' => array( 'name' => __('Lessons', 'cmr-lesson'), 'singular_name' => __('Lesson', 'cmr-lesson'), 'add_new_item' => __('Lesson', 'cmr-lesson') ),
+        'labels' => array( 'name' => __('Lessons', 'lesson-progress-tracker'), 'singular_name' => __('Lesson', 'lesson-progress-tracker'), 'add_new_item' => __('Lesson', 'lesson-progress-tracker') ),
         'public' => true, 'show_ui' => true, 'show_in_rest' => true,
         'has_archive' => false, 'rewrite' => false,
         'menu_icon' => 'dashicons-book-alt',
         'supports' => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'page-attributes' ),
     ) );
     register_taxonomy( TOPIC, TYPE, array(
-        'label' => __('Courses', 'cmr-lesson'), 'hierarchical' => true, 'show_admin_column' => true,
+        'label' => __('Courses', 'lesson-progress-tracker'), 'hierarchical' => true, 'show_admin_column' => true,
         'public' => false, 'show_ui' => true, 'show_in_rest' => true, 'rewrite' => false,
     ) );
 }
@@ -46,12 +46,12 @@ function progress_key( $id ) {
 }
 
 function details( $id ) {
-    if ( ! is_user_logged_in() ) return '<a href="' . esc_url( wp_login_url( get_permalink( $id ) ) ) . '">' . esc_html( __('Sign in to save progress', 'cmr-lesson') ) . '</a>';
+    if ( ! is_user_logged_in() ) return '<a href="' . esc_url( wp_login_url( get_permalink( $id ) ) ) . '">' . esc_html( __('Sign in to save progress', 'lesson-progress-tracker') ) . '</a>';
     $done = get_user_meta( get_current_user_id(), progress_key( $id ), true );
     $html = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
         . '<input type="hidden" name="cmr_check" value="' . esc_attr( wp_create_nonce( 'cmr_lesson_' . $id ) ) . '">'
         . '<input type="hidden" name="action" value="cmr_progress"><input type="hidden" name="lesson" value="' . absint( $id ) . '">'
-        . '<button name="done" value="' . ( $done ? '0' : '1' ) . '">' . esc_html( $done ? __('Completed · Undo', 'cmr-lesson') : __('Mark complete', 'cmr-lesson') ) . '</button></form>';
+        . '<button name="done" value="' . ( $done ? '0' : '1' ) . '">' . esc_html( $done ? __('Completed · Undo', 'lesson-progress-tracker') : __('Mark complete', 'lesson-progress-tracker') ) . '</button></form>';
     return $html;
 }
 
@@ -89,10 +89,10 @@ add_shortcode( 'cmr_lessons', static function ( $atts ) {
             if ( get_user_meta( get_current_user_id(), progress_key( $lesson->ID ), true ) ) $done++;
             elseif ( ! $first ) $first = $lesson->ID;
         }
-        $html .= '<p>' . esc_html( __('Completed on this page', 'cmr-lesson') ) . ' ' . $done . '/' . count( $list->posts ) . '</p>';
-        if ( $first ) $html .= '<a href="' . esc_url( get_permalink( $first ) ) . '">' . esc_html( __('Continue', 'cmr-lesson') ) . '</a>';
+        $html .= '<p>' . esc_html( __('Completed on this page', 'lesson-progress-tracker') ) . ' ' . $done . '/' . count( $list->posts ) . '</p>';
+        if ( $first ) $html .= '<a href="' . esc_url( get_permalink( $first ) ) . '">' . esc_html( __('Continue', 'lesson-progress-tracker') ) . '</a>';
     }
-    if ( ! $list->posts ) $html .= '<p>' . esc_html( __('No results.', 'cmr-lesson') ) . '</p>';
+    if ( ! $list->posts ) $html .= '<p>' . esc_html( __('No results.', 'lesson-progress-tracker') ) . '</p>';
     foreach ( $list->posts as $item ) {
         $id = $item->ID;
         $title = esc_html( get_the_title( $id ) );
@@ -100,8 +100,8 @@ add_shortcode( 'cmr_lessons', static function ( $atts ) {
             . '<h3><a href="' . esc_url( get_permalink( $id ) ) . '">' . $title . '</a></h3>'
             . wpautop( esc_html( get_the_excerpt( $item ) ) ) . details( $id ) . '</article>';
     }
-    if ( $page > 1 ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page - 1 ) ) . '">' . esc_html( __('Previous', 'cmr-lesson') ) . '</a> ';
-    if ( $page < $list->max_num_pages ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page + 1 ) ) . '">' . esc_html( __('Next', 'cmr-lesson') ) . '</a>';
+    if ( $page > 1 ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page - 1 ) ) . '">' . esc_html( __('Previous', 'lesson-progress-tracker') ) . '</a> ';
+    if ( $page < $list->max_num_pages ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page + 1 ) ) . '">' . esc_html( __('Next', 'lesson-progress-tracker') ) . '</a>';
     $busy = false;
     return $html . '</section>';
 } );

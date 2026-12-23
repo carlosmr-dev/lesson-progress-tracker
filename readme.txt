@@ -1,4 +1,4 @@
-=== CMR Academy ===
+=== Lesson Progress Tracker ===
 Contributors: carlosmr96
 Donate link: https://www.paypal.me/carlosmr96/5
 Tags: lessons, courses, education
