@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Lesson Progress Tracker
  * Description: Organize public lessons by course with private completion status for each learner.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Carlos Martínez Romero
@@ -18,8 +18,10 @@ namespace CarlosMR\cmr_lesson;
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', static function () {
-    // Bundled Spanish translations also work in standalone ZIP installs.
-    load_plugin_textdomain( 'lesson-progress-tracker', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+    // WordPress 6.8+ discovers Domain Path. Older standalone ZIPs need an es_ES fallback.
+    if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) || 'es_ES' !== determine_locale() ) return;
+    if ( is_textdomain_loaded( 'lesson-progress-tracker' ) || is_readable( WP_LANG_DIR . '/plugins/lesson-progress-tracker-es_ES.mo' ) ) return;
+    load_textdomain( 'lesson-progress-tracker', __DIR__ . '/languages/lesson-progress-tracker-es_ES.mo' );
 }, 0 );
 
 const TYPE = 'cmr_lesson';
@@ -60,40 +62,52 @@ add_filter( 'the_content', static function ( $content ) {
     return $content . '<div class="cmr-lesson">' . details( get_the_ID() ) . '</div>';
 } );
 
+// Public, read-only filters must also work in bookmarks and cached pages.
+add_filter( 'query_vars', static function ( $vars ) {
+    $vars[] = 'cmr_lesson_page';
+    return $vars;
+} );
+
 function param( $key ) {
-    // Public, read-only pagination and filters. No changes are made from query parameters.
-    return isset( $_GET[$key] ) && is_string( $_GET[$key] ) ? sanitize_text_field( wp_unslash( $_GET[$key] ) ) : '';
+    $value = get_query_var( $key, '' );
+    return is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
 }
 
 add_shortcode( 'cmr_lessons', static function ( $atts ) {
     static $busy = false;
     if ( $busy ) return '';
     $busy = true;
+    $limit = min( 50, max( 1, absint( $atts['limit'] ?? 12 ) ) );
     $page = max( 1, absint( param( 'cmr_lesson_page' ) ) );
     $topic = sanitize_title( $atts['topic'] ?? '' );
     $args = array(
         'post_type' => TYPE, 'post_status' => 'publish', 'has_password' => false,
-        'posts_per_page' => min( 50, max( 1, absint( $atts['limit'] ?? 12 ) ) ), 'paged' => $page,
+        'no_found_rows' => true,
         'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC', 'ID' => 'ASC' ),
     );
     $html = '<section class="cmr-lesson">';
 
     if ( $topic ) $args['tax_query'] = array( array( 'taxonomy' => TOPIC, 'field' => 'slug', 'terms' => $topic ) );
 
+    // One extra result tells us whether to offer Next without counting every match.
+    $args['posts_per_page'] = $limit + 1;
+    $args['offset'] = ( $page - 1 ) * $limit;
     $list = new \WP_Query( $args );
+    $has_more = count( $list->posts ) > $limit;
+    $items = array_slice( $list->posts, 0, $limit );
 
     if ( is_user_logged_in() ) {
         $done = 0;
         $first = 0;
-        foreach ( $list->posts as $lesson ) {
+        foreach ( $items as $lesson ) {
             if ( get_user_meta( get_current_user_id(), progress_key( $lesson->ID ), true ) ) $done++;
             elseif ( ! $first ) $first = $lesson->ID;
         }
-        $html .= '<p>' . esc_html( __('Completed on this page', 'lesson-progress-tracker') ) . ' ' . $done . '/' . count( $list->posts ) . '</p>';
+        $html .= '<p>' . esc_html( __('Completed on this page', 'lesson-progress-tracker') ) . ' ' . $done . '/' . count( $items ) . '</p>';
         if ( $first ) $html .= '<a href="' . esc_url( get_permalink( $first ) ) . '">' . esc_html( __('Continue', 'lesson-progress-tracker') ) . '</a>';
     }
-    if ( ! $list->posts ) $html .= '<p>' . esc_html( __('No results.', 'lesson-progress-tracker') ) . '</p>';
-    foreach ( $list->posts as $item ) {
+    if ( ! $items ) $html .= '<p>' . esc_html( __('No results.', 'lesson-progress-tracker') ) . '</p>';
+    foreach ( $items as $item ) {
         $id = $item->ID;
         $title = esc_html( get_the_title( $id ) );
         $html .= '<article style="margin-block:1.5em;padding-block:1em;border-bottom:1px solid currentColor">' . get_the_post_thumbnail( $id, 'medium' )
@@ -101,7 +115,7 @@ add_shortcode( 'cmr_lessons', static function ( $atts ) {
             . wpautop( esc_html( get_the_excerpt( $item ) ) ) . details( $id ) . '</article>';
     }
     if ( $page > 1 ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page - 1 ) ) . '">' . esc_html( __('Previous', 'lesson-progress-tracker') ) . '</a> ';
-    if ( $page < $list->max_num_pages ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page + 1 ) ) . '">' . esc_html( __('Next', 'lesson-progress-tracker') ) . '</a>';
+    if ( $has_more ) $html .= '<a href="' . esc_url( add_query_arg( 'cmr_lesson_page', $page + 1 ) ) . '">' . esc_html( __('Next', 'lesson-progress-tracker') ) . '</a>';
     $busy = false;
     return $html . '</section>';
 } );
